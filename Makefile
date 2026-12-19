@@ -1,7 +1,9 @@
-# Usage:  make        -> compile + run the testbench
+# Usage:  make TOP=asu     -> compile + run one block's testbench (asu, johnson, counter4)
+#         make test        -> run every block listed in DONE
 #         make waves  -> open the waveform in GTKWave
 #         make clean  -> delete build files
 TOP   ?= asu
+DONE   = asu
 SRC    = rtl/$(TOP).v
 TB     = tb/tb_$(TOP).v
 
@@ -13,10 +15,13 @@ sim: build
 waves: sim
 	gtkwave build/$(TOP).vcd &
 
+test:
+	@for t in $(DONE); do $(MAKE) -s sim TOP=$$t || exit 1; done
+
 build:
 	mkdir -p build
 
 clean:
 	rm -rf build
 
-.PHONY: sim waves clean
+.PHONY: sim waves clean test

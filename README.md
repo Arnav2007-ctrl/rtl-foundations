@@ -7,6 +7,8 @@ Verilog building blocks rebuilt from my digital systems course (TMU COE328), eac
 | Block | What it does | Verification | Status |
 | --- | --- | --- | --- |
 | [`rtl/asu.v`](rtl/asu.v) | 4-bit adder/subtractor with carry out and signed overflow (COE328 Lab 3) | Exhaustive: all 512 input combinations checked against a reference model | 512/512 passing |
+| [`rtl/johnson.v`](rtl/johnson.v) | 3-bit Johnson counter with enable and async reset (COE328 Lab 4) | 60 clock cycles with enable toggling and a mid-run reset | in progress |
+| [`rtl/counter4.v`](rtl/counter4.v) | 4-bit counter with enable, parallel load and terminal count (COE328 Fig. 7.25) | 300 cycles of random enable/load/data plus resets | in progress |
 
 ## 4-bit adder/subtractor
 
@@ -19,8 +21,9 @@ One adder does both operations. When `sub = 1`, four XOR gates invert `y` and `s
 ## Run it
 
 ```
-make            # compile and simulate: prints RESULT: PASS or FAIL
-make waves      # open the waveform in GTKWave
+make TOP=asu         # compile and simulate one block: prints RESULT: PASS or FAIL
+make waves TOP=asu   # open its waveform in GTKWave
+make test            # run every finished block (what CI runs)
 ```
 
 Tools: Icarus Verilog 12, GTKWave, Ubuntu 26.04 (VirtualBox VM), GitHub Actions.
