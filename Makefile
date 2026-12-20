@@ -3,7 +3,7 @@
 #         make waves  -> open the waveform in GTKWave
 #         make clean  -> delete build files
 TOP   ?= asu
-DONE   = asu
+DONE   = asu counter4 johnson
 SRC    = rtl/$(TOP).v
 TB     = tb/tb_$(TOP).v
 
