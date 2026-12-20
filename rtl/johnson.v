@@ -5,8 +5,6 @@
 //     q: 000 -> 001 -> 011 -> 111 -> 110 -> 100 -> 000 -> ...
 // rst_n : active-low reset (0 = clear to 000 immediately, no clock needed)
 // en    : 1 = advance on the clock edge, 0 = hold the current value
-//
-// YOUR JOB: fill in the always block. Work it out with Lesson 2 first.
 
 module johnson (
     input  wire       clk,
@@ -16,15 +14,10 @@ module johnson (
 );
 
     always @(posedge clk or negedge rst_n) begin
-        // TODO 1: if rst_n is 0, clear q.
-        //   Which assignment operator belongs in a clocked block? (Lesson 2D)
 
-        // TODO 2: otherwise, if en is 1, update all three bits AT THE SAME EDGE:
-        //   q[1] takes the old q[0], q[2] takes the old q[1],
-        //   and q[0] takes the INVERTED old q[2].
-        //   Why does the operator you picked in TODO 1 make "old" values work?
+        if (!rst_n)      q <= 3'b000;   
+        else if (en)     q <= { q[1:0], ~q[2]};   
 
-        // TODO 3: what happens when en is 0? Does it need its own line? (Lesson 2C)
     end
 
 endmodule
