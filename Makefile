@@ -1,11 +1,12 @@
-# Usage:  make TOP=asu     -> compile + run one block's testbench (asu, johnson, counter4)
+# Usage:  make TOP=asu     -> compile + run one block (asu, johnson, counter4, fsm_id, fifo)
+#         make TOP=asu TB=tb/tb_asu_mine.v -> run a block with a different testbench
 #         make test        -> run every block listed in DONE
 #         make waves  -> open the waveform in GTKWave
 #         make clean  -> delete build files
 TOP   ?= asu
 DONE   = asu counter4 johnson
 SRC    = rtl/$(TOP).v
-TB     = tb/tb_$(TOP).v
+TB    ?= tb/tb_$(TOP).v
 
 sim: build
 	iverilog -g2012 -Wall -o build/$(TOP).out $(TB) $(SRC)
