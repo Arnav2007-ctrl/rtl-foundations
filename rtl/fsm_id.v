@@ -31,14 +31,14 @@ module fsm_id (
         endcase
     end
 
-    // ---- Block 2: STATE REGISTER (sequential) -----------------------------
-    // TODO: always @(posedge clk or negedge rst_n): reset -> S0, otherwise state <= next
+    // ---- Block 2: STATE REGISTER (sequential) ----------------------------
 
     always @(posedge clk or negedge rst_n)
         if (!rst_n) state <= S0;
         else        state <= next;
 
     // ---- Block 3: OUTPUT LOGIC (combinational, Moore = depends on state only)
+
     always @(*) begin
         case (state)
             S0: digit = 4'd5;           // done for you: S0 shows d1
