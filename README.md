@@ -9,6 +9,8 @@ Verilog building blocks rebuilt from my digital systems course (TMU COE328), eac
 | [`rtl/asu.v`](rtl/asu.v) | 4-bit adder/subtractor with carry out and signed overflow (COE328 Lab 3) | Exhaustive: all 512 input combinations checked against a reference model | 512/512 passing |
 | [`rtl/johnson.v`](rtl/johnson.v) | 3-bit Johnson counter with enable and async reset (COE328 Lab 4) | 60 clock cycles with enable toggling and a mid-run reset | 61/61 passing |
 | [`rtl/counter4.v`](rtl/counter4.v) | 4-bit counter with enable, parallel load and terminal count (COE328 Fig. 7.25) | 300 cycles of random enable/load/data plus resets | 302/302 passing |
+| [`rtl/fsm_id.v`](rtl/fsm_id.v) | 9-state Moore FSM with illegal-state recovery (COE328 Lab 5, FSM #4) | 200 random cycles against a table-based reference model, plus a forced illegal state | 202/202 passing |
+| [`rtl/fifo.v`](rtl/fifo.v) | Synchronous 8x8 FIFO with full/empty protection | Testbench in progress | in progress |
 
 ## 4-bit adder/subtractor
 
