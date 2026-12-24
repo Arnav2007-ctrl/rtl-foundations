@@ -4,7 +4,7 @@
 #         make waves  -> open the waveform in GTKWave
 #         make clean  -> delete build files
 TOP   ?= asu
-DONE   = asu counter4 johnson fsm_id
+DONE   = asu counter4 johnson fsm_id fifo
 SRC    = rtl/$(TOP).v
 TB    ?= tb/tb_$(TOP).v
 
