@@ -1,49 +1,36 @@
-// tb_uart_tx.v -- quick smoke test for uart_tx.v (provided for you)
-// Sends ONE byte (8'h4B) and samples tx in the middle of every bit.
-// This is not a full testbench: you write that next session.
+// tb_uart_tx.v -- YOUR testbench for uart_tx.v (Day 8, Build 5B)
+// Lesson 5B in the lessons doc gives the plan. Aim: 200 random bytes, 2200 checks, 0 errors.
+// Run with:            make TOP=uart_tx
+// Quick smoke test:    make TOP=uart_tx TB=tb/tb_uart_tx_smoke.v
 `timescale 1ns/1ps
 
 module tb_uart_tx;
-    localparam CPB = 8;              // 8 clocks per bit, so the simulation is short
-    reg        clk = 0, rst_n = 0, start = 0;
-    reg  [7:0] data = 0;
-    wire       tx, busy;
-    integer    i, errors = 0;
-    reg  [9:0] frame;                // stop, d7..d0, start
-    reg  [9:0] expected;
 
-    uart_tx #(.CLKS_PER_BIT(CPB)) dut (.clk(clk), .rst_n(rst_n), .start(start),
-                                       .data(data), .tx(tx), .busy(busy));
-    always #5 clk = ~clk;
+    localparam CPB = 8;      // clocks per bit: short, so the simulation is quick
+
+    // ---- 1. SIGNALS ---------------------------------------------------------
+
+    // ---- 2. DUT (set CLKS_PER_BIT to CPB) -----------------------------------
+    // uart_tx #(.CLKS_PER_BIT(CPB)) dut ( ... );
+
+    // ---- 3. CLOCK -----------------------------------------------------------
+
+    // ---- 4. COUNTERS: checks, errors, seed, i, k ----------------------------
+
+    // ---- 5. CHECKER TASK: check(expected_tx, expected_busy) -----------------
+
+    // ---- 6. SEND TASK: send one byte and check all 10 bits of its frame -----
 
     initial begin
         $dumpfile("build/uart_tx.vcd");
         $dumpvars(0, tb_uart_tx);
-        #12 rst_n = 1;
-        @(negedge clk);
-        if (tx !== 1'b1)   begin errors = errors + 1; $display("MISMATCH idle: tx=%b, expected 1", tx); end
-        if (busy !== 1'b0) begin errors = errors + 1; $display("MISMATCH idle: busy=%b, expected 0", busy); end
 
-        data = 8'h4B; start = 1;     // ask for one byte
-        @(negedge clk);
-        start = 0; data = 8'hFF;     // change data straight away: the design must have saved it
+        // ---- 7. RESET -------------------------------------------------------
 
-        expected = {1'b1, 8'h4B, 1'b0};
-        repeat (CPB/2) @(negedge clk);          // move to the middle of the start bit
-        for (i = 0; i < 10; i = i + 1) begin
-            frame[i] = tx;
-            if (tx !== expected[i]) begin
-                errors = errors + 1;
-                $display("MISMATCH bit %0d of the frame: tx=%b, expected %b", i, tx, expected[i]);
-            end
-            repeat (CPB) @(negedge clk);
-        end
-        if (busy !== 1'b0) begin errors = errors + 1; $display("MISMATCH after stop bit: busy=%b, expected 0", busy); end
+        // ---- 8. STIMULUS: 200 random bytes with random gaps -----------------
 
-        $display("sent 4B, line showed: start=%b data(LSB first)=%b%b%b%b%b%b%b%b stop=%b", frame[0],
-                 frame[1], frame[2], frame[3], frame[4], frame[5], frame[6], frame[7], frame[8], frame[9]);
-        $display("13 checks, %0d errors", errors);
-        if (errors == 0) $display("RESULT: PASS"); else $display("RESULT: FAIL");
+        // ---- 9. REPORT ------------------------------------------------------
         $finish;
     end
+
 endmodule
