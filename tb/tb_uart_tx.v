@@ -91,9 +91,9 @@ module tb_uart_tx;
         $display("Checks: %0d, Errors: %0d", checks, errors);
 
         if (errors == 0)
-            $display("RESULT:PASS");
+            $display("RESULT: PASS");
         else
-            $display("RESULT:FAIL");
+            $display("RESULT: FAIL");
             
         $finish;
     end
