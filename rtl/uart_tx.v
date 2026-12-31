@@ -25,14 +25,11 @@ module uart_tx #(
     reg [2:0]  bit_idx;    // which data bit is being sent (0..7)
     reg [7:0]  shift;      // our saved copy of data
 
-    // TODO 1: bit_done is 1 on the LAST clock of a bit.
-    //         clk_cnt starts at 0, so which value is the last one?
-    wire bit_done = (clk_cnt == CLKS_PER_BIT - 1);   // <-- replace
+    wire bit_done = (clk_cnt == CLKS_PER_BIT - 1);  
 
     // ---- Block 1: BIT TIMER -----------------------------------------------
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) clk_cnt <= 0;
-        // TODO 2: back to 0 when IDLE, back to 0 when bit_done, otherwise count up by 1
         else if (state == IDLE) clk_cnt <= 0;
         else if (bit_done) clk_cnt <= 0;
         else clk_cnt <= clk_cnt + 1;
@@ -49,29 +46,24 @@ module uart_tx #(
         end else begin
             case (state)
                 IDLE: begin
-                    // TODO 3: if start: save data into shift, and go to START
                     if (start) begin
                         state <= START;
                         shift <= data;
                     end
                 end
                 START: begin
-                    // TODO 4: when bit_done: set bit_idx to 0, and go to DATA
                     if (bit_done) begin
                         bit_idx <= 0;
                         state <= DATA;
                     end
                 end
                 DATA: begin
-                    // TODO 5: when bit_done: if that was bit 7, go to STOP.
-                    //         Otherwise move bit_idx on to the next bit.
                     if (bit_done) begin
                         if (bit_idx == 7) state <= STOP;
                         else bit_idx <= bit_idx + 1;
                     end
                 end
                 STOP: begin
-                    // TODO 6: when bit_done: go back to IDLE
                     if (bit_done) begin
                         state <= IDLE;
                     end
@@ -83,15 +75,12 @@ module uart_tx #(
     // ---- Block 3: OUTPUT LOGIC (Moore) ------------------------------------
     always @(*) begin
         case (state)
-            // TODO 7: START: what level is a start bit?
             START: tx = 0;
-            // TODO 8: DATA:  which bit of shift goes on the wire right now?
             DATA: tx = shift[bit_idx];
             default: tx = 1'b1;     // IDLE and STOP are both 1
         endcase
     end
 
-    // TODO 9: busy is 1 whenever we are not IDLE
-    assign busy = (state != IDLE);     // <-- replace
+    assign busy = (state != IDLE);     
 
 endmodule

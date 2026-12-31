@@ -11,7 +11,7 @@ Verilog building blocks rebuilt from my digital systems course (TMU COE328), eac
 | [`rtl/counter4.v`](rtl/counter4.v) | 4-bit counter with enable, parallel load and terminal count (COE328 Fig. 7.25) | 300 cycles of random enable/load/data plus resets | 302/302 passing |
 | [`rtl/fsm_id.v`](rtl/fsm_id.v) | 9-state Moore FSM with illegal-state recovery (COE328 Lab 5, FSM #4) | 200 random cycles against a table-based reference model, plus a forced illegal state | 202/202 passing |
 | [`rtl/fifo.v`](rtl/fifo.v) | Synchronous 8x8 FIFO with full/empty protection | 2000 cycles of biased random push/pop against a queue model; catches 3 injected bugs | 2000/2000 passing |
-| [`rtl/uart_tx.v`](rtl/uart_tx.v) | UART transmitter, 8N1, parameterised baud rate | Testbench in progress | in progress |
+| [`rtl/uart_tx.v`](rtl/uart_tx.v) | UART transmitter, 8N1, parameterised baud rate | 200 random bytes checked mid-bit against an expected frame, with requests while busy; catches 3 injected bugs | 2200/2200 passing |
 
 ## 4-bit adder/subtractor
 
