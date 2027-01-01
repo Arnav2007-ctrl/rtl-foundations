@@ -19,11 +19,16 @@ endinterface
 // ---- 1. TRANSACTION: one read or write ------------------------------------
 class apb_txn;
   // TODO 1: four rand fields: write (1 bit), addr (8 bits), data (32 bits), gap (int)
+  rand bit write, gap;
+  rand bit [7:0] addr;
+  rand bit [31:0] data;
 
   // TODO 2: three constraints
   //   addr_c: addr uses dist: 00 and 04 := 20 each, 08 and 0C := 25 each, 40 := 10 (a bad address)
   //   data_c: data is under 12, so the timer runs out quickly
   //   gap_c:  gap is 0 to 4 (idle clocks after the transfer)
+
+  constraint addr_c { addr dist { 8'h00 := 20, 8'h04 := 20, 8'h08 := 25, 8'h0C := 25, 8'h40 := 10}; }
 
   // TODO 3: a print() function that shows all four fields
 
