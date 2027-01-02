@@ -18,21 +18,20 @@ endinterface
 
 // ---- 1. TRANSACTION: one read or write ------------------------------------
 class apb_txn;
-  // TODO 1: four rand fields: write (1 bit), addr (8 bits), data (32 bits), gap (int)
-  rand bit write, gap;
+
+  rand bit write;
+  rand int gap;
   rand bit [7:0] addr;
   rand bit [31:0] data;
 
-  // TODO 2: three constraints
-  //   addr_c: addr uses dist: 00 and 04 := 20 each, 08 and 0C := 25 each, 40 := 10 (a bad address)
-  //   data_c: data is under 12, so the timer runs out quickly
-  //   gap_c:  gap is 0 to 4 (idle clocks after the transfer)
-
   constraint addr_c { addr dist { 8'h00 := 20, 8'h04 := 20, 8'h08 := 25, 8'h0C := 25, 8'h40 := 10}; }
+  constraint data_c { data < 12; }
+  constraint gap_c { gap >= 0; gap <= 4; }
 
-  // TODO 3: a print() function that shows all four fields
-
-endclass
+  function void print();
+    $display("write = %b, gap = %0d, addr = %h, data = %0d", write, gap, addr, data);
+  endfunction
+  endclass
 
 // A photo of every wire at one clock edge (provided)
 class snapshot;
@@ -48,8 +47,9 @@ class generator;
   task run(int n);
     apb_txn t;
     repeat (n) begin
-      // TODO 4: make a new object, randomize it (check that it worked), then put it in the mailbox:
-      //         out.put(t);
+      t = new();
+      if (!t.randomize()) $display("randomize failed");
+      out.put(t);
     end
   endtask
 endclass
@@ -63,13 +63,21 @@ class driver;
     apb_txn t;
     repeat (n) begin
       in.get(t);
-      // TODO 5: SETUP phase, at a falling edge. Every wire needs "vif." in front: vif.psel = ...
 
-      // TODO 6: ACCESS phase, one falling edge later: which one signal changes?
+      @(negedge vif.pclk);
+      vif.psel    = 1;
+      vif.penable = 0;
+      vif.pwrite  = t.write;
+      vif.paddr   = t.addr;
+      vif.pwdata  = t.data;
 
-      // TODO 7: one falling edge later, finish: psel and penable back to 0
+      @(negedge vif.pclk);
+      vif.penable = 1;
 
-      // TODO 8: wait t.gap falling edges before the next one (repeat)
+      @(negedge vif.pclk);
+      vif.psel = 0;
+      vif.penable = 0;
+      repeat (t.gap) @(negedge vif.pclk);
     end
   endtask
 endclass
@@ -85,7 +93,15 @@ class monitor;
       @(posedge vif.pclk);
       if (vif.presetn) begin
         s = new();
-        // TODO 9: copy all eight wires into the snapshot: s.psel = vif.psel; ...
+
+        s.psel = vif.psel;
+        s.penable = vif.penable;
+        s.pwrite = vif.pwrite;
+        s.paddr = vif.paddr;
+        s.pwdata = vif.pwdata;
+        s.prdata = vif.prdata;
+        s.pslverr = vif.pslverr;
+        s.irq = vif.irq;
 
         out.put(s);
       end
@@ -124,16 +140,33 @@ class scoreboard;
       access = s.psel && s.penable;
       wr     = access && s.pwrite;
       bad    = !(s.paddr inside {8'h00, 8'h04, 8'h08, 8'h0C}) || (s.pwrite && s.paddr == 8'h08);
-      // TODO 10: three calls to compare(name, what you got, what you expect):
-      //   always:                 irq
-      //   during an access:       pslverr
-      //   during a read access:   prdata (exp_read(s.paddr) gives the expected value)
 
+      compare("irq", s.irq, irq_en && timeout);
+      if (access) compare("pslverr", s.pslverr, bad);
+      if (access && !s.pwrite) compare("prdata", s.prdata, exp_read(s.paddr));
       // update the model: same rules as the timer, but with = because this is test code
+      
       expire = en && count == 0;
-      // TODO 11: count   (writing LOAD, then expire, then en)
-      // TODO 12: timeout (expire, then writing STATUS with bit 0 = 1)
-      // TODO 13 (must come last): en and irq_en (writing CTRL), and load (writing LOAD)
+      if (wr && s.paddr == 8'h04) count = s.pwdata;
+      else if (expire) count = load;
+      else if (en) count--;
+
+      if 
+      else if (expire) timeout = 1;
+      else if (wr && (s.paddr == 8'h0C) && (s.pwdata[0] == 1)) timeout = 0;
+
+      if (wr) begin
+            case (s.paddr)
+                8'h00: begin
+                    en = s.pwdata[0];
+                    irq_en = s.pwdata[1];
+                end
+                8'h04: begin
+                    load = s.pwdata;
+                end
+                default: ;
+            endcase
+        end
     end
   endtask
 endclass
