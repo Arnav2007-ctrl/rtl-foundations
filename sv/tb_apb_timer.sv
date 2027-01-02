@@ -151,8 +151,7 @@ class scoreboard;
       else if (expire) count = load;
       else if (en) count--;
 
-      if 
-      else if (expire) timeout = 1;
+      if (expire) timeout = 1;
       else if (wr && (s.paddr == 8'h0C) && (s.pwdata[0] == 1)) timeout = 0;
 
       if (wr) begin
